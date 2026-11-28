@@ -1,0 +1,364 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TokenX – Queue Management System</title>
+  <meta name="description" content="TokenX makes queuing effortless. Get a token, track your position, and know your wait time in real-time." />
+  <link rel="stylesheet" href="style.css" />
+  <!-- Google Font loaded via CSS @import -->
+</head>
+<body>
+
+<!-- ============================================================
+     AUTH SCREEN
+     ============================================================ -->
+<div id="auth-screen">
+  <div class="auth-card">
+
+    <!-- Logo -->
+    <div class="auth-logo">
+      <div class="logo-icon">🎫</div>
+      <h1>TokenX</h1>
+      <p>Smart Queue Management System</p>
+    </div>
+
+    <!-- Login / Register Tabs -->
+    <div class="auth-tabs" role="tablist">
+      <button class="auth-tab active" id="tab-login"  onclick="switchAuthTab('login')"  role="tab">Login</button>
+      <button class="auth-tab"        id="tab-register" onclick="switchAuthTab('register')" role="tab">Register</button>
+    </div>
+
+    <!-- Error message -->
+    <div class="form-error" id="auth-error"></div>
+
+    <!-- LOGIN FORM -->
+    <form id="login-form" onsubmit="handleLogin(event)">
+      <div class="form-group">
+        <label class="form-label" for="login-email">Email Address</label>
+        <input class="form-input" type="email" id="login-email" placeholder="you@example.com" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="login-password">Password</label>
+        <input class="form-input" type="password" id="login-password" placeholder="Enter your password" required />
+      </div>
+      <button class="btn-primary" type="submit" id="login-btn">Login to TokenX</button>
+    </form>
+
+    <!-- REGISTER FORM -->
+    <form id="register-form" style="display:none;" onsubmit="handleRegister(event)">
+      <div class="form-group">
+        <label class="form-label" for="reg-name">Full Name</label>
+        <input class="form-input" type="text" id="reg-name" placeholder="John Doe" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="reg-email">Email Address</label>
+        <input class="form-input" type="email" id="reg-email" placeholder="you@example.com" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="reg-password">Password</label>
+        <input class="form-input" type="password" id="reg-password" placeholder="Min. 6 characters" required />
+      </div>
+
+      <!-- Role selector -->
+      <label class="form-label">I am a...</label>
+      <div class="role-selector">
+        <label class="role-option selected" id="role-customer-lbl">
+          <input type="radio" name="role" value="CUSTOMER" id="role-customer" checked onchange="selectRole('customer')" />
+          <span class="role-icon">🙋</span>
+          <span class="role-label">Customer</span>
+        </label>
+        <label class="role-option" id="role-staff-lbl">
+          <input type="radio" name="role" value="STAFF" id="role-staff" onchange="selectRole('staff')" />
+          <span class="role-icon">🏦</span>
+          <span class="role-label">Staff</span>
+        </label>
+      </div>
+
+      <button class="btn-primary" type="submit" id="register-btn">Create Account</button>
+    </form>
+
+  </div>
+</div>
+
+
+<!-- ============================================================
+     MAIN APP SCREEN (shown after login)
+     ============================================================ -->
+<div id="app-screen">
+
+  <!-- Sidebar overlay (mobile) -->
+  <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+
+    <div class="sidebar-logo">
+      <div class="logo-mark">🎫</div>
+      <span class="logo-text">TokenX</span>
+    </div>
+
+    <div class="sidebar-user">
+      <div class="user-avatar" id="user-avatar-text">J</div>
+      <div class="user-info">
+        <div class="user-name" id="sidebar-user-name">John Doe</div>
+        <div class="user-role" id="sidebar-user-role">Customer</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav" role="navigation">
+      <div class="nav-item active" id="nav-home" onclick="navigate('home')">
+        <span class="nav-icon">🏠</span>
+        <span class="nav-label">Home</span>
+      </div>
+      <div class="nav-item" id="nav-services" onclick="navigate('services')">
+        <span class="nav-icon">🏛️</span>
+        <span class="nav-label">Services</span>
+      </div>
+      <div class="nav-item" id="nav-my-tokens" onclick="navigate('my-tokens')">
+        <span class="nav-icon">🎟️</span>
+        <span class="nav-label">My Tokens</span>
+        <span class="nav-badge" id="tokens-badge" style="display:none">0</span>
+      </div>
+      <div class="nav-item" id="nav-queue-status" onclick="navigate('queue-status')">
+        <span class="nav-icon">📊</span>
+        <span class="nav-label">Queue Status</span>
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="btn-logout" onclick="handleLogout()">
+        <span>🚪</span>
+        <span>Logout</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:14px;">
+        <button class="hamburger" id="hamburger-btn" onclick="toggleSidebar()">☰</button>
+        <span class="topbar-title" id="topbar-title">Home</span>
+      </div>
+      <div class="topbar-right">
+        <span class="topbar-greeting">Welcome, <span id="topbar-user-name">John</span></span>
+      </div>
+    </header>
+
+    <!-- ---- PAGE: HOME ---- -->
+    <section class="page active" id="page-home">
+      <div class="page-header">
+        <h2 id="home-greeting">Good Morning! 👋</h2>
+        <p>Here's your current queue status at a glance.</p>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-grid" id="home-stats">
+        <div class="stat-card">
+          <div class="stat-icon purple">🎫</div>
+          <div class="stat-info">
+            <div class="stat-value" id="stat-my-tokens">—</div>
+            <div class="stat-label">My Total Tokens</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon amber">⏳</div>
+          <div class="stat-info">
+            <div class="stat-value" id="stat-waiting">—</div>
+            <div class="stat-label">Waiting</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon blue">🔵</div>
+          <div class="stat-info">
+            <div class="stat-value" id="stat-serving">—</div>
+            <div class="stat-label">Being Served</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green">✅</div>
+          <div class="stat-info">
+            <div class="stat-value" id="stat-completed">—</div>
+            <div class="stat-label">Completed</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Token -->
+      <div class="active-token-section">
+        <h3>Your Active Token</h3>
+        <div id="active-token-area">
+          <div class="loading-overlay"><div class="spinner"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---- PAGE: SERVICES ---- -->
+    <section class="page" id="page-services">
+      <div class="page-header">
+        <h2>Available Services</h2>
+        <p>Choose a service to get your queue token instantly.</p>
+      </div>
+      <div id="services-container">
+        <div class="loading-overlay"><div class="spinner"></div><span>Loading services...</span></div>
+      </div>
+    </section>
+
+    <!-- ---- PAGE: MY TOKENS ---- -->
+    <section class="page" id="page-my-tokens">
+      <div class="page-header">
+        <h2>My Tokens</h2>
+        <p>All your generated tokens — past and present.</p>
+      </div>
+      <div id="my-tokens-container">
+        <div class="loading-overlay"><div class="spinner"></div><span>Loading tokens...</span></div>
+      </div>
+    </section>
+
+    <!-- ---- PAGE: QUEUE STATUS ---- -->
+    <section class="page" id="page-queue-status">
+      <div class="page-header">
+        <h2>Queue Status</h2>
+        <p>Live overview of the waiting queue.</p>
+      </div>
+      <div class="queue-stats-row">
+        <div class="queue-stat">
+          <div class="qs-value" id="qs-waiting">—</div>
+          <div class="qs-label">Waiting</div>
+        </div>
+        <div class="queue-stat">
+          <div class="qs-value" id="qs-now">—</div>
+          <div class="qs-label">Now Serving</div>
+        </div>
+        <div class="queue-stat">
+          <div class="qs-value" id="qs-services">—</div>
+          <div class="qs-label">Active Services</div>
+        </div>
+      </div>
+      <div id="queue-list-container">
+        <div class="loading-overlay"><div class="spinner"></div></div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+
+<!-- ============================================================
+     MODAL: GET TOKEN
+     ============================================================ -->
+<div class="modal-overlay" id="get-token-modal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-header">
+      <h3 id="modal-title">Get a Token</h3>
+      <button class="modal-close" onclick="closeModal('get-token-modal')" aria-label="Close">✕</button>
+    </div>
+
+    <div id="modal-service-info" style="margin-bottom:20px;">
+      <div class="service-name" id="modal-svc-name" style="font-size:18px;font-weight:700;"></div>
+      <div class="service-desc" id="modal-svc-desc" style="font-size:13px;color:var(--text-secondary);margin-top:4px;"></div>
+    </div>
+
+    <label class="form-label">Select Priority</label>
+    <div class="priority-options">
+      <label class="priority-option selected" id="prio-normal-lbl">
+        <input type="radio" name="priority" value="NORMAL" id="prio-normal" checked onchange="selectPriority('NORMAL')" />
+        <span class="p-icon">🟢</span>
+        <div class="p-label">Normal</div>
+        <div class="p-desc">Standard queue</div>
+      </label>
+      <label class="priority-option" id="prio-high-lbl">
+        <input type="radio" name="priority" value="HIGH" id="prio-high" onchange="selectPriority('HIGH')" />
+        <span class="p-icon">🔴</span>
+        <div class="p-label">High</div>
+        <div class="p-desc">Served first</div>
+      </label>
+    </div>
+
+    <div class="form-error" id="token-modal-error"></div>
+    <button class="btn-primary" id="confirm-token-btn" onclick="confirmGetToken()">
+      🎫 Generate My Token
+    </button>
+  </div>
+</div>
+
+
+<!-- ============================================================
+     MODAL: TOKEN GENERATED SUCCESS
+     ============================================================ -->
+<div class="modal-overlay" id="success-modal">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-header">
+      <h3>Token Generated! 🎉</h3>
+      <button class="modal-close" onclick="closeModal('success-modal')">✕</button>
+    </div>
+    <div class="token-success">
+      <div class="confetti-icon">🎊</div>
+      <div class="generated-token-num" id="success-token-num">A023</div>
+      <div class="ts-label">Your token number is</div>
+      <div class="ts-service" id="success-svc-name">Cash Withdrawal</div>
+      <span class="badge badge-waiting">WAITING</span>
+    </div>
+    <div class="wait-info-box" id="success-wait-box" style="margin-top:20px;">
+      <span class="wait-icon">⏰</span>
+      <div class="wait-text">
+        <div class="wait-minutes" id="success-wait-mins">—</div>
+        <div class="wait-label">Estimated waiting time</div>
+      </div>
+      <div style="text-align:center;">
+        <div style="font-size:22px;font-weight:800;color:var(--text-primary)" id="success-ahead">—</div>
+        <div style="font-size:11px;color:var(--text-secondary)">People ahead</div>
+      </div>
+    </div>
+    <button class="btn-primary" style="margin-top:20px;" onclick="closeModal('success-modal');navigate('my-tokens')">
+      View My Tokens →
+    </button>
+  </div>
+</div>
+
+
+<!-- ============================================================
+     MODAL: WAITING TIME DETAIL
+     ============================================================ -->
+<div class="modal-overlay" id="wait-modal">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-header">
+      <h3>Wait Time Details</h3>
+      <button class="modal-close" onclick="closeModal('wait-modal')">✕</button>
+    </div>
+    <div style="text-align:center;padding:8px 0 20px;">
+      <div style="font-size:56px;font-weight:900;background:linear-gradient(135deg,#a78bfa,#818cf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;" id="wm-token-num">A023</div>
+      <div style="font-size:14px;color:var(--text-secondary);margin-top:4px;" id="wm-svc">Cash Withdrawal</div>
+    </div>
+    <div class="wait-info-box">
+      <span class="wait-icon">⏰</span>
+      <div class="wait-text">
+        <div class="wait-minutes" id="wm-mins">— min</div>
+        <div class="wait-label">Estimated wait time</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:12px;margin-top:16px;">
+      <div class="card" style="flex:1;text-align:center;padding:16px;">
+        <div style="font-size:28px;font-weight:800;color:var(--text-primary)" id="wm-ahead">—</div>
+        <div style="font-size:12px;color:var(--text-secondary);margin-top:4px;">People Ahead</div>
+      </div>
+      <div class="card" style="flex:1;text-align:center;padding:16px;">
+        <div style="font-size:28px;font-weight:800;color:var(--purple-300)" id="wm-avg">—</div>
+        <div style="font-size:12px;color:var(--text-secondary);margin-top:4px;">Avg. Service Time</div>
+      </div>
+    </div>
+    <button class="btn-primary" style="margin-top:20px;" onclick="closeModal('wait-modal')">Got it!</button>
+  </div>
+</div>
+
+
+<!-- Toast container -->
+<div id="toast-container"></div>
+
+<!-- App JavaScript -->
+<script src="app.js"></script>
+</body>
+</html>
